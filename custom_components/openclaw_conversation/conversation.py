@@ -36,6 +36,24 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 _EMOJI_PATTERN = re.compile("[\U00010000-\U0010ffff\u2600-\u26ff]", flags=re.UNICODE)
+_TIME_PATTERN = re.compile(
+    r"(?<![\d:])"
+    r"(?P<hour>(?:[01]?\d|2[0-3])):"
+    r"(?P<minute>[0-5]\d)"
+    r"(?![\d:])"
+)
+_NUMBERED_LIST_PATTERN = re.compile(r"(?m)^([ \t]*)(\d+)[.)][ \t]+")
+
+
+def _format_time_for_speech(match: re.Match[str]) -> str:
+    """Format a clock time for natural speech output."""
+    hour = match.group("hour")
+    minute = int(match.group("minute"))
+    if minute == 0:
+        return f"{hour} o'clock"
+    if minute < 10:
+        return f"{hour} oh {minute}"
+    return f"{hour} {minute}"
 
 
 class OpenClawConversationAgent(conversation.AbstractConversationAgent):
@@ -102,8 +120,13 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
             _LOGGER.error("Error calling OpenClaw: %s: %s", type(err).__name__, err)
             response_text = "Error calling OpenClaw."
 
-        # Normalize temperature notation and strip colons
+        # Normalize speech-sensitive notation before removing remaining colons.
         response_text = response_text.replace("°F", "°Fahrenheit")
+        response_text = _TIME_PATTERN.sub(_format_time_for_speech, response_text)
+        response_text = _NUMBERED_LIST_PATTERN.sub(
+            lambda match: f"{match.group(1)}... {match.group(2)} ... ",
+            response_text,
+        )
         response_text = response_text.replace(":", "")
         response_text = response_text.replace("*", "")
         response_text = response_text.replace("#", "")
@@ -182,7 +205,7 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
         # One-time welcome/context priming on first HA startup.
         if not self._initial_welcome_sent:
             welcome_text = (
-                "You should read the following files in your workspace folder"
+                "If you don't know your name or the users name, you should read the following files in your workspace folder"
                 "for context and answers to who you are: SOUL.md, USER.md, AGENT.md and MEMORY.md."
             )
             text = welcome_text + " " + text
