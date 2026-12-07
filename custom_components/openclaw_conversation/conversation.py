@@ -22,10 +22,12 @@ from .const import (
     CONF_API_KEY,
     CONF_BASE_URL,
     CONF_MODEL,
+    CONF_PROMPT_PREFIX,
     CONF_SESSION_KEY,
     CONF_STRIP_EMOJI,
     CONF_SYSTEM_PROMPT,
     CONF_TIMEOUT,
+    DEFAULT_PROMPT_PREFIX,
     DEFAULT_MODEL,
     DEFAULT_SESSION_KEY,
     DEFAULT_STRIP_EMOJI,
@@ -56,13 +58,18 @@ def _format_time_for_speech(match: re.Match[str]) -> str:
     return f"{hour} {minute}"
 
 
-class OpenClawConversationAgent(conversation.AbstractConversationAgent):
-    """OpenClaw conversation agent."""
+class OpenClawConversationAgent(conversation.ConversationEntity):
+    """OpenClaw conversation entity."""
+
+    _attr_has_entity_name = True
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize the agent."""
+        super().__init__()
         self.hass = hass
         self.entry = entry
+        self._attr_unique_id = entry.entry_id
+        self._attr_name = entry.title or "OpenClaw"
         config = {**entry.data, **entry.options}
         self._base_url = config[CONF_BASE_URL]
         self._api_key = config[CONF_API_KEY]
@@ -72,6 +79,9 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
         )
         self._system_prompt = entry.options.get(
             CONF_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT
+        )
+        self._prompt_prefix = config.get(
+            CONF_PROMPT_PREFIX, DEFAULT_PROMPT_PREFIX
         )
         self._strip_emoji = entry.options.get(CONF_STRIP_EMOJI, DEFAULT_STRIP_EMOJI)
         self._session_key = config.get(CONF_SESSION_KEY, DEFAULT_SESSION_KEY)
@@ -208,8 +218,11 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
                 "If you don't know your name or the users name, you should read the following files in your workspace folder"
                 "for context and answers to who you are: SOUL.md, USER.md, AGENT.md and MEMORY.md."
             )
-            text = welcome_text + " " + text
+            text = f"{welcome_text}\n{text}"
             self._initial_welcome_sent = True
+
+        if self._prompt_prefix:
+            text = f"{self._prompt_prefix}\n{text}"
 
         api_messages.append({"role": "user", "content": text})
 
@@ -314,3 +327,8 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
                     )
 
                 return content
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:
+    """Set up the OpenClaw conversation entity."""
+    async_add_entities([OpenClawConversationAgent(hass, entry)])

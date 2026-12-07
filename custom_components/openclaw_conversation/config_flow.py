@@ -14,12 +14,14 @@ from .const import (
     CONF_API_KEY,
     CONF_BASE_URL,
     CONF_MODEL,
+    CONF_PROMPT_PREFIX,
     CONF_SESSION_KEY,
     CONF_STRIP_EMOJI,
     CONF_SYSTEM_PROMPT,
     CONF_TIMEOUT,
     DEFAULT_BASE_URL,
     DEFAULT_MODEL,
+    DEFAULT_PROMPT_PREFIX,
     DEFAULT_SESSION_KEY,
     DEFAULT_STRIP_EMOJI,
     DEFAULT_SYSTEM_PROMPT,
@@ -167,6 +169,9 @@ class OpenClawConversationConfigFlow(
                         CONF_SYSTEM_PROMPT: user_input.get(
                             CONF_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT
                         ),
+                        CONF_PROMPT_PREFIX: user_input.get(
+                            CONF_PROMPT_PREFIX, DEFAULT_PROMPT_PREFIX
+                        ),
                         CONF_SESSION_KEY: user_input.get(
                             CONF_SESSION_KEY, DEFAULT_SESSION_KEY
                         ),
@@ -194,6 +199,9 @@ class OpenClawConversationConfigFlow(
                         CONF_SYSTEM_PROMPT, default=DEFAULT_SYSTEM_PROMPT
                     ): str,
                     vol.Optional(
+                        CONF_PROMPT_PREFIX, default=DEFAULT_PROMPT_PREFIX
+                    ): str,
+                    vol.Optional(
                         CONF_SESSION_KEY, default=DEFAULT_SESSION_KEY
                     ): str,
                 }
@@ -212,6 +220,12 @@ class OpenClawOptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         """Manage the options."""
         if user_input is not None:
+            user_input[CONF_SYSTEM_PROMPT] = user_input.get(
+                CONF_SYSTEM_PROMPT, ""
+            )
+            user_input[CONF_PROMPT_PREFIX] = user_input.get(
+                CONF_PROMPT_PREFIX, ""
+            )
             return self.async_create_entry(title="", data=user_input)
 
         return self.async_show_form(
@@ -238,12 +252,25 @@ class OpenClawOptionsFlowHandler(config_entries.OptionsFlow):
                     ): vol.Coerce(int),
                     vol.Optional(
                         CONF_SYSTEM_PROMPT,
-                        default=self._config_entry.options.get(
-                            CONF_SYSTEM_PROMPT,
-                            self._config_entry.data.get(
-                                CONF_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT
-                            ),
-                        ),
+                        description={
+                            "suggested_value": self._config_entry.options.get(
+                                CONF_SYSTEM_PROMPT,
+                                self._config_entry.data.get(
+                                    CONF_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT
+                                ),
+                            )
+                        },
+                    ): str,
+                    vol.Optional(
+                        CONF_PROMPT_PREFIX,
+                        description={
+                            "suggested_value": self._config_entry.options.get(
+                                CONF_PROMPT_PREFIX,
+                                self._config_entry.data.get(
+                                    CONF_PROMPT_PREFIX, DEFAULT_PROMPT_PREFIX
+                                ),
+                            )
+                        },
                     ): str,
                     vol.Optional(
                         CONF_SESSION_KEY,

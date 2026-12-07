@@ -10,10 +10,12 @@
           "api_key": "Token API",
           "model": "Modèle",
           "timeout": "Timeout (secondes, 0 = illimité)",
-          "system_prompt": "Prompt système"
+          "system_prompt": "Prompt système",
+          "prompt_prefix": "Préfixe du prompt"
         },
         "data_description": {
           "system_prompt": "Instructions envoyées avant chaque conversation (ex : réponses courtes pour la voix)",
+          "prompt_prefix": "Texte ajouté avant chaque message utilisateur",
           "timeout": "Mettre à 0 pour désactiver le timeout (recommandé pour les requêtes longues)"
         }
       }
@@ -39,10 +41,12 @@
           "model": "Modèle",
           "timeout": "Timeout (secondes, 0 = illimité)",
           "system_prompt": "Prompt système",
+          "prompt_prefix": "Préfixe du prompt",
           "strip_emoji": "Supprimer les emojis des réponses"
         },
         "data_description": {
-          "timeout": "Mettre à 0 pour désactiver le timeout (recommandé pour les requêtes longues)"
+          "timeout": "Mettre à 0 pour désactiver le timeout (recommandé pour les requêtes longues)",
+          "prompt_prefix": "Texte ajouté avant chaque message utilisateur"
         }
       }
     }

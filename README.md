@@ -68,6 +68,11 @@ Copy `custom_components/openclaw_conversation` into your HA `config/custom_compo
 | Model | `openclaw:main` (default) — must match a model that exists on your gateway |
 | Timeout | `30` seconds |
 
+### Prompt settings
+
+- **System prompt** is sent as a system message. Clear it in the integration options to omit it.
+- **Prompt prefix** is added at the start of each user message, before any one-time welcome text. Leave it empty to omit it.
+
 ### 2. Set up a Voice Assistant
 
 **Settings > Voice Assistants** > create or edit an assistant:
