@@ -71,7 +71,7 @@ Copy `custom_components/openclaw_conversation` into your HA `config/custom_compo
 ### Prompt settings
 
 - **System prompt** is sent as a system message. Clear it in the integration options to omit it.
-- **Prompt prefix** is added at the start of each user message, before any one-time welcome text. Leave it empty to omit it.
+- **Prompt prefix** is added at the start of each user message, before any one-time welcome text. When set, the current Home Assistant Assist satellite's entity name is appended in parentheses when available. Leave it empty to omit the prefix.
 
 ### 2. Set up a Voice Assistant
 

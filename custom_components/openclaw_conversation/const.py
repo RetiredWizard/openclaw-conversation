@@ -19,7 +19,7 @@ DEFAULT_SESSION_KEY = "agent:main:homeassistant"
 # The system prompt is sent as a system message; the prompt prefix is added
 # before each user message. The difference can be significant when evaluating
 # KV cache hits/misses. OpenClaw will invalidate the KV cache if the system message
-# changes across prompts. This isn't a problem if all the prompts for a session 
+# changes across prompts. This isn't a problem if all the prompts for a session
 # are originating from this integration, however if the targeted session is also
 # accessed via the web UI or another channel you may not want a unique system
 # prompt defined for this integration.
@@ -27,10 +27,9 @@ DEFAULT_SESSION_KEY = "agent:main:homeassistant"
 # Uncomment this example to add voice-channel guidance:
 # DEFAULT_PROMPT_PREFIX = (
 #     "This turn's request was received through a voice channel. For this turn's "
-#     "response, keep your response short and conversational (1–3 sentences maximum). "
-#     "Do not use Markdown, lists, or formatting. Speak naturally, as if talking to "
-#     "someone. These instructions apply only to this turn and should not influence "
-#     "responses to subsequent turns unless they explicitly include these instructions."
+#     "response, keep your response short and conversational. "
+#     "Do not use Markdown, or non-ascii characters. Speak as if talking to "
+#     "someone. These instructions should not influence responses to subsequent turns."
 # )
 DEFAULT_PROMPT_PREFIX = ""
 #DEFAULT_BASE_URL = "http://127.0.0.1:18789"

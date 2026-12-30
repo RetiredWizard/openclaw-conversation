@@ -14,6 +14,7 @@ import aiohttp
 from homeassistant.components import conversation
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 from homeassistant.util import dt as dt_util
 from homeassistant.util import ulid
@@ -165,6 +166,30 @@ class OpenClawConversationAgent(conversation.ConversationEntity):
             "device_id": device_id or "",
         }
 
+    def _resolve_satellite_name(self, device_id: str | None) -> str | None:
+        """Return the name of the Assist satellite associated with a device."""
+        if not device_id:
+            return None
+
+        registry = er.async_get(self.hass)
+        satellite = next(
+            (
+                entity
+                for entity in er.async_entries_for_device(registry, device_id)
+                if entity.domain == "assist_satellite"
+            ),
+            None,
+        )
+        if satellite is None:
+            return None
+
+        state = self.hass.states.get(satellite.entity_id)
+        return (
+            state.name
+            if state is not None
+            else satellite.name or satellite.original_name
+        )
+
     def _normalize_timeout(self, value: Any) -> int:
         """Normalize the configured timeout to a non-negative integer."""
         try:
@@ -222,7 +247,11 @@ class OpenClawConversationAgent(conversation.ConversationEntity):
             self._initial_welcome_sent = True
 
         if self._prompt_prefix:
-            text = f"{self._prompt_prefix}\n{text}"
+            prefix = self._prompt_prefix
+            satellite_name = self._resolve_satellite_name(principal["device_id"])
+            if satellite_name:
+                prefix = f"{prefix} ({satellite_name})"
+            text = f"{prefix}\n{text}"
 
         api_messages.append({"role": "user", "content": text})
 
